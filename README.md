@@ -10,8 +10,8 @@ Lightweight, dependency-free Solidity contract templates for the **IDN ecosystem
 | `MultiSigWallet` | `contracts/wallet/MultiSigWallet.sol` | M-of-N wallet: submit, confirm, revoke, execute |
 | `TokenBridge` | `contracts/bridge/TokenBridge.sol` | Lock-and-release bridge with relayer quorum and replay protection |
 
-Shared helpers live in `contracts/utils/` (`Ownable`, `ReentrancyGuard`) and
-`contracts/interfaces/`.
+Shared helpers live in `contracts/utils/` (`Ownable`, `ReentrancyGuard`,
+`Pausable`) and `contracts/interfaces/`.
 
 ## Design choices
 
