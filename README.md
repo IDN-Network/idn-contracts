@@ -11,7 +11,7 @@ Lightweight, dependency-free Solidity contract templates for the **IDN ecosystem
 | `TokenBridge` | `contracts/bridge/TokenBridge.sol` | Lock-and-release bridge with relayer quorum and replay protection |
 
 Shared helpers live in `contracts/utils/` (`Ownable`, `ReentrancyGuard`,
-`Pausable`) and `contracts/interfaces/`.
+`Pausable`, `MerkleProof`) and `contracts/interfaces/`.
 
 ## Design choices
 
