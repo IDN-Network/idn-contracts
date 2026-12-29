@@ -40,6 +40,18 @@ async function main() {
   ]);
   await bridge.waitForDeployment();
   console.log(`TokenBridge     : ${await bridge.getAddress()}`);
+
+  const latest = await ethers.provider.getBlock("latest");
+  const vesting = await ethers.deployContract("TokenVesting", [
+    deployer.address,
+    await token.getAddress(),
+    deployer.address,
+    latest.timestamp,
+    0,
+    365 * 24 * 60 * 60,
+  ]);
+  await vesting.waitForDeployment();
+  console.log(`TokenVesting    : ${await vesting.getAddress()}`);
 }
 
 main().catch((err) => {

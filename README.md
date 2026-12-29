@@ -9,9 +9,11 @@ Lightweight, dependency-free Solidity contract templates for the **IDN ecosystem
 | `IDNNFT` | `contracts/token/IDNNFT.sol` | Minimal ERC-721 + Metadata collection, safe transfers, sequential minting |
 | `MultiSigWallet` | `contracts/wallet/MultiSigWallet.sol` | M-of-N wallet: submit, confirm, revoke, execute |
 | `TokenBridge` | `contracts/bridge/TokenBridge.sol` | Lock-and-release bridge with relayer quorum and replay protection |
+| `TokenVesting` | `contracts/token/TokenVesting.sol` | Linear ERC-20 vesting wallet with an optional cliff |
 
 Shared helpers live in `contracts/utils/` (`Ownable`, `ReentrancyGuard`,
-`Pausable`, `MerkleProof`) and `contracts/interfaces/`.
+`Pausable`, `MerkleProof`, `AccessControl`, `SafeTransfer`, `RateLimiter`)
+and `contracts/interfaces/`.
 
 ## Design choices
 
@@ -31,7 +33,7 @@ Requires Node.js 18+ (20 LTS recommended).
 ```bash
 npm install
 npm run compile
-npm test           # 42 tests
+npm test
 npm run deploy:local
 ```
 
