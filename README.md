@@ -5,10 +5,10 @@ Lightweight, dependency-free Solidity contract templates for the **IDN ecosystem
 
 | Contract | Path | What it provides |
 |----------|------|------------------|
-| `IDNToken` | `contracts/token/IDNToken.sol` | Capped, owner-mintable ERC-20 with burn |
+| `IDNToken` | `contracts/token/IDNToken.sol` | Capped, owner-mintable ERC-20 with burn and allowance helpers |
 | `IDNNFT` | `contracts/token/IDNNFT.sol` | Minimal ERC-721 + Metadata collection, safe transfers, sequential minting |
 | `MultiSigWallet` | `contracts/wallet/MultiSigWallet.sol` | M-of-N wallet: submit, confirm, revoke, execute |
-| `TokenBridge` | `contracts/bridge/TokenBridge.sol` | Lock-and-release bridge with relayer quorum and replay protection |
+| `TokenBridge` | `contracts/bridge/TokenBridge.sol` | Pausable lock-and-release bridge with relayer quorum and replay protection |
 | `TokenVesting` | `contracts/token/TokenVesting.sol` | Linear ERC-20 vesting wallet with an optional cliff |
 
 Shared helpers live in `contracts/utils/` (`Ownable`, `ReentrancyGuard`,

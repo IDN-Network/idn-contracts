@@ -123,4 +123,17 @@ describe("TokenBridge", function () {
     await expect(bridge.connect(outsider).addRelayer(outsider.address))
       .to.be.revertedWithCustomError(bridge, "NotOwner");
   });
+
+  it("blocks deposits and attestations while paused", async function () {
+    const { token, bridge, bridgeAddr, owner, user, r1 } = await deploy();
+    await token.connect(user).approve(bridgeAddr, ethers.parseEther("10"));
+    await bridge.pause();
+    await expect(bridge.connect(user).deposit(user.address, ethers.parseEther("1")))
+      .to.be.revertedWithCustomError(bridge, "EnforcedPause");
+    await expect(bridge.connect(r1).attest(owner.address, 1n, 1))
+      .to.be.revertedWithCustomError(bridge, "EnforcedPause");
+    await bridge.unpause();
+    await bridge.connect(user).deposit(user.address, ethers.parseEther("1"));
+    expect(await token.balanceOf(bridgeAddr)).to.equal(ethers.parseEther("1"));
+  });
 });

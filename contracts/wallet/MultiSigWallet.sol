@@ -126,6 +126,17 @@ contract MultiSigWallet is ReentrancyGuard {
         return transactions.length;
     }
 
+    /// @notice Return a submitted transaction by id.
+    function getTransaction(uint256 txId)
+        external
+        view
+        txExists(txId)
+        returns (address to, uint256 value, bytes memory data, bool executed, uint256 numConfirmations)
+    {
+        Transaction storage t = transactions[txId];
+        return (t.to, t.value, t.data, t.executed, t.numConfirmations);
+    }
+
     // -- internal --------------------------------------------------------
 
     function _confirm(uint256 txId) internal {

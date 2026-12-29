@@ -24,6 +24,7 @@ contract IDNNFT is Ownable {
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
+    event BaseURIUpdated(string baseURI);
 
     error NotFound(uint256 tokenId);
     error NotAuthorized(address caller, uint256 tokenId);
@@ -39,6 +40,12 @@ contract IDNNFT is Ownable {
         name = name_;
         symbol = symbol_;
         baseURI = baseURI_;
+    }
+
+    /// @notice Replace the metadata base URI. Owner only.
+    function setBaseURI(string calldata baseURI_) external onlyOwner {
+        baseURI = baseURI_;
+        emit BaseURIUpdated(baseURI_);
     }
 
     // -- ERC-165 ---------------------------------------------------------

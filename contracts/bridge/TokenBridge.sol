@@ -2,13 +2,9 @@
 pragma solidity ^0.8.20;
 
 import {Ownable} from "../utils/Ownable.sol";
+import {Pausable} from "../utils/Pausable.sol";
 import {ReentrancyGuard} from "../utils/ReentrancyGuard.sol";
-
-/// @notice Minimal ERC-20 surface used by the bridge.
-interface IERC20Transfer {
-    function transfer(address to, uint256 value) external returns (bool);
-    function transferFrom(address from, address to, uint256 value) external returns (bool);
-}
+import {SafeTransfer} from "../utils/SafeTransfer.sol";
 
 /// @title TokenBridge
 /// @notice Lock-and-release bridge for a single ERC-20 token.
@@ -22,8 +18,8 @@ interface IERC20Transfer {
 ///         marked processed and tokens are released exactly once.
 ///      Replay protection: each withdrawal id can be processed at most once.
 ///      Intended as a template; it has not been audited.
-contract TokenBridge is Ownable, ReentrancyGuard {
-    IERC20Transfer public immutable token;
+contract TokenBridge is Ownable, ReentrancyGuard, Pausable {
+    address public immutable token;
 
     uint256 public threshold;
     uint256 public relayerCount;
@@ -51,7 +47,6 @@ contract TokenBridge is Ownable, ReentrancyGuard {
     error InvalidThreshold(uint256 threshold, uint256 relayerCount);
     error AlreadyAttested(bytes32 withdrawalId, address relayer);
     error AlreadyProcessed(bytes32 withdrawalId);
-    error TransferFailed();
     error ZeroAmount();
 
     modifier onlyRelayer() {
@@ -63,8 +58,18 @@ contract TokenBridge is Ownable, ReentrancyGuard {
         if (token_ == address(0)) revert ZeroAddress();
         // A zero threshold would let a single attestation release funds.
         if (threshold_ == 0) revert InvalidThreshold(threshold_, 0);
-        token = IERC20Transfer(token_);
+        token = token_;
         threshold = threshold_;
+    }
+
+    /// @notice Pause deposits and withdrawals. Owner only.
+    function pause() external onlyOwner {
+        _pause();
+    }
+
+    /// @notice Resume deposits and withdrawals. Owner only.
+    function unpause() external onlyOwner {
+        _unpause();
     }
 
     // -- Relayer management (owner) -------------------------------------
@@ -95,11 +100,11 @@ contract TokenBridge is Ownable, ReentrancyGuard {
 
     /// @notice Lock `amount` tokens in the vault for `recipient` on the destination side.
     /// @dev Caller must approve this contract for `amount` first.
-    function deposit(address recipient, uint256 amount) external nonReentrant {
+    function deposit(address recipient, uint256 amount) external nonReentrant whenNotPaused {
         if (recipient == address(0)) revert ZeroAddress();
         if (amount == 0) revert ZeroAmount();
         uint256 nonce = depositNonce++;
-        if (!token.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
+        SafeTransfer.safeTransferFrom(token, msg.sender, address(this), amount);
         emit Deposit(nonce, msg.sender, recipient, amount);
     }
 
@@ -111,7 +116,7 @@ contract TokenBridge is Ownable, ReentrancyGuard {
         address recipient,
         uint256 amount,
         uint256 withdrawalNonce
-    ) external onlyRelayer nonReentrant {
+    ) external onlyRelayer nonReentrant whenNotPaused {
         if (recipient == address(0)) revert ZeroAddress();
         if (amount == 0) revert ZeroAmount();
 
@@ -126,7 +131,7 @@ contract TokenBridge is Ownable, ReentrancyGuard {
         if (count >= threshold) {
             // Effects before interaction.
             processed[id] = true;
-            if (!token.transfer(recipient, amount)) revert TransferFailed();
+            SafeTransfer.safeTransfer(token, recipient, amount);
             emit Released(id, recipient, amount);
         }
     }

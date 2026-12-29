@@ -47,6 +47,26 @@ contract IDNToken is Ownable {
         return true;
     }
 
+    /// @notice Increase `spender`'s allowance by `addedValue`.
+    function increaseAllowance(address spender, uint256 addedValue) external returns (bool) {
+        if (spender == address(0)) revert ZeroAddress();
+        uint256 updated = allowance[msg.sender][spender] + addedValue;
+        allowance[msg.sender][spender] = updated;
+        emit Approval(msg.sender, spender, updated);
+        return true;
+    }
+
+    /// @notice Decrease `spender`'s allowance by `subtractedValue`.
+    function decreaseAllowance(address spender, uint256 subtractedValue) external returns (bool) {
+        uint256 current = allowance[msg.sender][spender];
+        if (current < subtractedValue) revert InsufficientAllowance(current, subtractedValue);
+        unchecked {
+            allowance[msg.sender][spender] = current - subtractedValue;
+        }
+        emit Approval(msg.sender, spender, allowance[msg.sender][spender]);
+        return true;
+    }
+
     function transferFrom(address from, address to, uint256 value) external returns (bool) {
         uint256 allowed = allowance[from][msg.sender];
         if (allowed != type(uint256).max) {

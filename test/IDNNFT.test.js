@@ -37,6 +37,18 @@ describe("IDNNFT", function () {
     expect(await nft.balanceOf(owner.address)).to.equal(0n);
   });
 
+  it("lets the owner update the base URI", async function () {
+    const { nft, owner, alice } = await deploy();
+    await nft.mint(alice.address);
+    await expect(nft.setBaseURI("ipfs://next/"))
+      .to.emit(nft, "BaseURIUpdated")
+      .withArgs("ipfs://next/");
+    expect(await nft.tokenURI(1)).to.equal("ipfs://next/1");
+    await expect(nft.connect(alice).setBaseURI("ipfs://nope/"))
+      .to.be.revertedWithCustomError(nft, "NotOwner");
+    expect(owner.address).to.equal(await nft.owner());
+  });
+
   it("returns tokenURI as baseURI plus id", async function () {
     const { nft, alice } = await deploy();
     for (let i = 0; i < 10; i++) {

@@ -34,6 +34,15 @@ describe("MultiSigWallet", function () {
       .to.equal(ethers.parseEther("1"));
   });
 
+  it("returns a submitted transaction by id", async function () {
+    const { wallet, target, a } = await deploy();
+    await wallet.connect(a).submit(await target.getAddress(), 0, "0x");
+    const tx = await wallet.getTransaction(0);
+    expect(tx.to).to.equal(await target.getAddress());
+    expect(tx.executed).to.equal(false);
+    expect(tx.numConfirmations).to.equal(1n);
+  });
+
   it("submits with an automatic confirmation from the submitter", async function () {
     const { wallet, target, a } = await deploy();
     await wallet.connect(a).submit(await target.getAddress(), 0, "0x");

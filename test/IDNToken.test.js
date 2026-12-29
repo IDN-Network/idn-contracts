@@ -87,6 +87,16 @@ describe("IDNToken", function () {
       .to.be.revertedWithCustomError(token, "InsufficientBalance");
   });
 
+  it("increases and decreases allowance", async function () {
+    const { token, owner, alice } = await deploy();
+    await token.increaseAllowance(alice.address, 40n);
+    expect(await token.allowance(owner.address, alice.address)).to.equal(40n);
+    await token.decreaseAllowance(alice.address, 15n);
+    expect(await token.allowance(owner.address, alice.address)).to.equal(25n);
+    await expect(token.decreaseAllowance(alice.address, 30n))
+      .to.be.revertedWithCustomError(token, "InsufficientAllowance");
+  });
+
   it("allows ownership transfer", async function () {
     const { token, owner, alice } = await deploy();
     await token.transferOwnership(alice.address);
