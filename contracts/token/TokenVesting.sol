@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import {IERC20} from "../interfaces/IERC20.sol";
 import {Ownable} from "../utils/Ownable.sol";
 import {ReentrancyGuard} from "../utils/ReentrancyGuard.sol";
 import {SafeTransfer} from "../utils/SafeTransfer.sol";
@@ -82,10 +83,10 @@ contract TokenVesting is Ownable, ReentrancyGuard {
     }
 
     function _tokenBalance() internal view returns (uint256) {
-        (bool ok, bytes memory data) = token.staticcall(
-            abi.encodeWithSelector(0x70a08231, address(this))
-        );
-        if (!ok || data.length < 32) return 0;
-        return abi.decode(data, (uint256));
+        try IERC20(token).balanceOf(address(this)) returns (uint256 balance) {
+            return balance;
+        } catch {
+            return 0;
+        }
     }
 }

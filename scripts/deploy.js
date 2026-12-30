@@ -52,6 +52,10 @@ async function main() {
   ]);
   await vesting.waitForDeployment();
   console.log(`TokenVesting    : ${await vesting.getAddress()}`);
+
+  const timelock = await ethers.deployContract("Timelock", [deployer.address, 2 * 24 * 60 * 60]);
+  await timelock.waitForDeployment();
+  console.log(`Timelock        : ${await timelock.getAddress()}`);
 }
 
 main().catch((err) => {

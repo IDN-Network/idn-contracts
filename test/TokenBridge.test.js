@@ -38,6 +38,7 @@ describe("TokenBridge", function () {
     await expect(bridge.connect(user).deposit(user.address, amount))
       .to.emit(bridge, "Deposit")
       .withArgs(0, user.address, user.address, amount);
+    expect(await bridge.lockedBalance()).to.equal(amount);
 
     expect(await token.balanceOf(bridgeAddr)).to.equal(amount);
     expect(await bridge.depositNonce()).to.equal(1n);

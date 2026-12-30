@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import {IERC20} from "../interfaces/IERC20.sol";
 import {Ownable} from "../utils/Ownable.sol";
 import {Pausable} from "../utils/Pausable.sol";
 import {ReentrancyGuard} from "../utils/ReentrancyGuard.sol";
@@ -137,6 +138,15 @@ contract TokenBridge is Ownable, ReentrancyGuard, Pausable {
     }
 
     // -- views -----------------------------------------------------------
+
+    /// @notice ERC-20 balance currently locked in this vault.
+    function lockedBalance() external view returns (uint256) {
+        try IERC20(token).balanceOf(address(this)) returns (uint256 balance) {
+            return balance;
+        } catch {
+            return 0;
+        }
+    }
 
     /// @notice Deterministic id for a withdrawal, shared by all relayers.
     function withdrawalId(

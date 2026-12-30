@@ -10,10 +10,11 @@ Lightweight, dependency-free Solidity contract templates for the **IDN ecosystem
 | `MultiSigWallet` | `contracts/wallet/MultiSigWallet.sol` | M-of-N wallet: submit, confirm, revoke, execute |
 | `TokenBridge` | `contracts/bridge/TokenBridge.sol` | Pausable lock-and-release bridge with relayer quorum and replay protection |
 | `TokenVesting` | `contracts/token/TokenVesting.sol` | Linear ERC-20 vesting wallet with an optional cliff |
+| `Timelock` | `contracts/governance/Timelock.sol` | Delayed queue / execute / cancel for owner-controlled calls |
 
 Shared helpers live in `contracts/utils/` (`Ownable`, `ReentrancyGuard`,
 `Pausable`, `MerkleProof`, `AccessControl`, `SafeTransfer`, `RateLimiter`)
-and `contracts/interfaces/`.
+and `contracts/interfaces/` (`IERC20`, `IERC721Receiver`).
 
 ## Design choices
 
